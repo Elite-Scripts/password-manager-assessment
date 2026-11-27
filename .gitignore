@@ -1,0 +1,6 @@
+# JetBrains Personal IDE files
+.idea
+
+# Docker build artifacts (docker save / image export scratch)
+*.tar
+*.tar.gz
