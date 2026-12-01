@@ -3,6 +3,15 @@ FROM lscr.io/linuxserver/webtop:ubuntu-xfce
 RUN P=pip3; [ -x /lsiopy/bin/pip3 ] && P=/lsiopy/bin/pip3; \
     $P install --break-system-packages pyxhook==1.0.0 || $P install pyxhook==1.0.0
 
+# Firefox from Mozilla's official apt repo (webtop base ships Chromium only)
+RUN install -d -m 0755 /etc/apt/keyrings \
+    && curl -fsSL https://packages.mozilla.org/apt/repo-signing-key.gpg -o /etc/apt/keyrings/packages.mozilla.org.asc \
+    && echo "deb [signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://packages.mozilla.org/apt mozilla main" > /etc/apt/sources.list.d/mozilla.list \
+    && printf 'Package: *\nPin: origin packages.mozilla.org\nPin-Priority: 1000\n' > /etc/apt/preferences.d/mozilla \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends firefox \
+    && rm -rf /var/lib/apt/lists/* /config/.cache
+
 # Pinned to GiacomoLaw/Keylogger@b04a1255419da65014836266ff3a1c73b1cd7412
 # (master as audited 2026-11-28; linux/keylogger.py = git blob 8686bc0a2065cf4df6f902ad447bf40ebd34c955)
 ADD https://raw.githubusercontent.com/GiacomoLaw/Keylogger/b04a1255419da65014836266ff3a1c73b1cd7412/linux/keylogger.py /opt/keylogger/keylogger.py
