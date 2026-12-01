@@ -19,7 +19,7 @@ ADD https://raw.githubusercontent.com/GiacomoLaw/Keylogger/b04a1255419da65014836
 RUN mkdir -p /opt/keylogger /config/Desktop
 
 # Desktop launcher that shows up on the xfce desktop
-RUN cat > /config/Desktop/keylogger.desktop <<'DESK'
+RUN cat > /opt/keylogger/keylogger.desktop <<'DESK'
 [Desktop Entry]
 Type=Application
 Name=Keylogger
@@ -29,6 +29,14 @@ Icon=utilities-terminal
 Terminal=true
 Categories=Utility;
 DESK
+
+RUN mkdir -p /custom-cont-init.d && cat > /custom-cont-init.d/keylogger-desktop-init.sh <<'SH'
+#!/bin/sh
+mkdir -p /config/Desktop
+cp /opt/keylogger/keylogger.desktop /config/Desktop/keylogger.desktop
+ln -sfn /tmp/keylogger-logs /config/Desktop/keylogger-logs
+chown -h abc:abc /config/Desktop/keylogger.desktop /config/Desktop/keylogger-logs
+SH
 
 # Wrapper script: picks a display, sets up the log dir on the Desktop, starts
 # the logger in the background and live-tails the log it writes in this window
@@ -44,6 +52,5 @@ trap 'kill "$LOGGER" 2>/dev/null' INT TERM EXIT
 tail -F --retry "$(pwd)/$(date +'%d-%m-%Y|%H:%M').log"
 SH
 
-RUN chmod 644 /opt/keylogger/keylogger.py /config/Desktop/keylogger.desktop \
-    && chmod +x /opt/keylogger/keylogger.sh \
-    && chown -R abc:abc /config/Desktop
+RUN chmod 644 /opt/keylogger/keylogger.py /opt/keylogger/keylogger.desktop \
+    && chmod +x /opt/keylogger/keylogger.sh /custom-cont-init.d/keylogger-desktop-init.sh

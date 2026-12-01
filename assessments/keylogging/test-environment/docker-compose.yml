@@ -20,6 +20,11 @@ services:
     mem_limit: 2g
     tmpfs:
       - /tmp:rw,nosuid,noexec,size=1g,mode=1777
+    volumes:
+      - type: tmpfs
+        target: /config
+        tmpfs:
+          size: 1g
     logging:
       options:
         max-size: "10m"
